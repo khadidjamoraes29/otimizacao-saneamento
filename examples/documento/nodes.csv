@@ -1,0 +1,6 @@
+id,name,type,supply_m3_h,demand_m3_h,x,y,source,source_type
+R,Reservatório principal,supply,500,0,0,1,Exemplo conceitual do documento,HIPOTETICO
+E,Estação intermediária,transit,0,0,1,1,Exemplo conceitual do documento,HIPOTETICO
+A,Bairro A,demand,0,150,2,2,Exemplo conceitual do documento,HIPOTETICO
+B,Bairro B,demand,0,120,2,1,Exemplo conceitual do documento,HIPOTETICO
+C,Bairro C,demand,0,180,2,0,Exemplo conceitual do documento,HIPOTETICO

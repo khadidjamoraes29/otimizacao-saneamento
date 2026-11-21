@@ -1,0 +1,17 @@
+{
+  "nodes": {"path": "../data/operational/nodes.csv"},
+  "edges": {"path": "../data/operational/edges.csv"},
+  "demand": {
+    "method": "population_spatial",
+    "sectors": {"path": "../data/staging/ibge_setores_recife_2022.gpkg"},
+    "neighborhoods": {"path": "../data/staging/recife_bairros.gpkg"},
+    "population_column": "populacao",
+    "neighborhood_id_column": "SUBSTITUA_PELA_COLUNA_DE_CODIGO",
+    "neighborhood_name_column": "SUBSTITUA_PELA_COLUNA_DE_NOME",
+    "node_prefix": "bairro_",
+    "create_nodes": true,
+    "consumption_l_person_day": {"value": 150, "source": "Hipótese inicial a substituir pelo indicador selecionado no SINISA", "source_type": "HIPOTETICO"},
+    "peak_factor": {"value": 1, "source": "Hipótese de demanda média; ajustar ao cenário estudado", "source_type": "HIPOTETICO"}
+  },
+  "metadata": {"name": "Recife — rede a cadastrar e validar", "cost_unit": "BRL/m3"}
+}

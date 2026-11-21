@@ -1,0 +1,8 @@
+{
+  "name": "Rede conceitual R-E-A-B-C",
+  "source": "Projeto_Otimizacao_Fluxo_Agua.docx, seções 4.1 e 4.2",
+  "source_type": "HIPOTETICO",
+  "flow_unit": "m3/h",
+  "cost_unit": "unidade relativa/m3",
+  "description": "Exemplo didático; capacidades, custos e demandas não representam a operação de Recife."
+}

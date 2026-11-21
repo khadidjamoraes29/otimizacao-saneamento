@@ -1,0 +1,7 @@
+id,from_node,to_node,capacity_m3_h,cost_per_m3,loss_fraction,active,source,source_type
+R_A,R,A,100,2.5,0,true,Exemplo conceitual do documento,HIPOTETICO
+R_C,R,C,100,2.4,0,true,Exemplo conceitual do documento,HIPOTETICO
+R_E,R,E,400,0.9,0,true,Exemplo conceitual do documento,HIPOTETICO
+E_A,E,A,150,0.8,0,true,Exemplo conceitual do documento,HIPOTETICO
+E_B,E,B,160,0.7,0,true,Exemplo conceitual do documento,HIPOTETICO
+E_C,E,C,180,1.1,0,true,Exemplo conceitual do documento,HIPOTETICO

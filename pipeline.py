@@ -25,11 +25,20 @@ DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
 RAW_DIR = DATA_DIR / "raw"
 EXTRACTED_DIR = DATA_DIR / "extracted"
 EXPORT_DIR = DATA_DIR / "exports"
+STAGING_DIR = DATA_DIR / "staging"
 MANIFEST_PATH = DATA_DIR / "source_manifest.csv"
 
 RECIFE_IBGE_CODE = "2611606"
 
 SOURCES = {
+    "ibge_populacao_bairros": {
+        "type": "zip",
+        "url": (
+            "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/"
+            "Agregados_por_Bairro_csv/Agregados_por_bairros_basico_BR_20260520.zip"
+        ),
+        "filename": "Agregados_por_bairros_basico_BR_20260520.zip",
+    },
     "ibge_setores_pe": {
         "type": "file",
         "url": (
@@ -68,7 +77,7 @@ RECIFE_CKAN_DATASET = "area-urbana"
 
 
 def ensure_dirs() -> None:
-    for path in (RAW_DIR, EXTRACTED_DIR, EXPORT_DIR):
+    for path in (RAW_DIR, EXTRACTED_DIR, EXPORT_DIR, STAGING_DIR):
         path.mkdir(parents=True, exist_ok=True)
 
 
@@ -115,12 +124,17 @@ def download_file(name: str, url: str, filename: str, refresh: bool = False) -> 
 
     print(f"[download] {name}: {url}")
     headers = {"User-Agent": "Mozilla/5.0 pipeline-academica-otimizacao-agua/1.0"}
-    with requests.get(url, stream=True, timeout=180, headers=headers) as response:
-        response.raise_for_status()
-        with dest.open("wb") as f:
-            for chunk in response.iter_content(chunk_size=1024 * 1024):
-                if chunk:
-                    f.write(chunk)
+    temporary = dest.with_name(dest.name + ".part")
+    try:
+        with requests.get(url, stream=True, timeout=180, headers=headers) as response:
+            response.raise_for_status()
+            with temporary.open("wb") as f:
+                for chunk in response.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
+        temporary.replace(dest)
+    finally:
+        temporary.unlink(missing_ok=True)
 
     write_manifest(name, url, dest)
     return dest
@@ -153,7 +167,9 @@ def prepare_database(engine) -> None:
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS raw"))
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS staging"))
         try:
-            conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
+            # Um erro de permissão na extensão não deve abortar a transação externa.
+            with conn.begin_nested():
+                conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         except Exception as exc:
             print(f"[aviso] Não foi possível criar/verificar PostGIS: {exc}")
 
@@ -181,6 +197,29 @@ def dataframe_for_excel(df: pd.DataFrame) -> pd.DataFrame:
         result["geometry_wkt"] = df.geometry.to_wkt()
         return result
     return pd.DataFrame(df).copy()
+
+
+def save_staging(df: pd.DataFrame, name: str) -> Path:
+    """Contrato local disponível em qualquer --target; preserva CRS e todas as linhas."""
+    STAGING_DIR.mkdir(parents=True, exist_ok=True)
+    name = slug(name, max_len=100)
+    spatial = isinstance(df, gpd.GeoDataFrame) and "geometry" in df and not df.empty
+    out = STAGING_DIR / f"{name}{'.gpkg' if spatial else '.csv'}"
+    if spatial:
+        df.to_file(out, layer=name, driver="GPKG", index=False)
+    else:
+        dataframe_for_excel(df).to_csv(out, index=False)
+    catalog_path = STAGING_DIR / "catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.exists() else {}
+    catalog[name] = {
+        "path": str(out.resolve()), "rows": len(df), "columns": list(df.columns),
+        "crs": str(df.crs) if spatial else None,
+        "prepared_at_utc": datetime.now(timezone.utc).isoformat(),
+        "sha256": sha256_file(out),
+    }
+    catalog_path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[staging] {out}: {len(df):,} linhas")
+    return out
 
 
 def export_xlsx(df: pd.DataFrame, filename: str, base_sheet: str = "dados") -> Path:
@@ -215,6 +254,8 @@ def ingest_ibge(target: str, engine=None, refresh: bool = False) -> gpd.GeoDataF
     recife["fonte"] = "IBGE Censo 2022 - Malha de Setores Censitarios"
     recife["tipo_fonte"] = "OBSERVADO_OFICIAL"
 
+    save_staging(recife, "ibge_setores_recife_2022")
+
     if target in ("postgres", "both"):
         to_postgres(recife, "ibge_setores_recife_2022", engine)
     if target in ("excel", "both"):
@@ -222,10 +263,36 @@ def ingest_ibge(target: str, engine=None, refresh: bool = False) -> gpd.GeoDataF
     return recife
 
 
-def ingest_apac(target: str, engine=None) -> gpd.GeoDataFrame:
+def ingest_ibge_population(target: str, engine=None, refresh: bool = False) -> pd.DataFrame:
+    """Agregado oficial por bairro. V0001 = total de pessoas no dicionário básico."""
+    cfg = SOURCES["ibge_populacao_bairros"]
+    archive = download_file("ibge_populacao_bairros", cfg["url"], cfg["filename"], refresh)
+    with zipfile.ZipFile(archive) as zipped:
+        files = [name for name in zipped.namelist() if name.lower().endswith(".csv")]
+        if len(files) != 1:
+            raise ValueError("Esperado um CSV no agregado de população por bairro do IBGE.")
+        with zipped.open(files[0]) as stream:
+            frame = pd.read_csv(stream, sep=";", encoding="latin-1", dtype=str)
+    recife = frame.loc[frame.CD_MUN.eq(RECIFE_IBGE_CODE)].copy()
+    if recife.empty or recife.CD_BAIRRO.duplicated().any():
+        raise ValueError("População por bairro: recorte de Recife vazio ou com códigos duplicados.")
+    recife = recife.rename(columns={"v0001": "populacao", "v0002": "domicilios_total"})
+    recife["populacao"] = pd.to_numeric(recife.populacao, errors="raise")
+    recife["fonte"] = "IBGE Censo 2022 - Agregados por bairros, básico, revisão 20/05/2026"
+    recife["tipo_fonte"] = "OBSERVADO_OFICIAL"
+    save_staging(recife, "ibge_populacao_bairros_2022")
+    if target in ("postgres", "both"):
+        to_postgres(recife, "ibge_populacao_bairros_2022", engine)
+    if target in ("excel", "both"):
+        export_xlsx(recife, "ibge_populacao_bairros_2022")
+    return recife
+
+
+def fetch_apac_features() -> list[dict]:
     features = []
     offset = 0
     page_size = 1000
+    previous_page = None
     session = requests.Session()
     session.headers.update({"User-Agent": "Mozilla/5.0 pipeline-academica-otimizacao-agua/1.0"})
 
@@ -248,17 +315,35 @@ def ingest_apac(target: str, engine=None) -> gpd.GeoDataFrame:
         response = session.get(APAC_ADUTORAS_QUERY, params=params, timeout=120)
         response.raise_for_status()
         payload = response.json()
+        if "error" in payload:
+            raise RuntimeError(f"A API APAC retornou erro: {payload['error']}")
         batch = payload.get("features", [])
+        fingerprint = hashlib.sha256(json.dumps(batch, sort_keys=True).encode()).hexdigest()
+        if batch and fingerprint == previous_page:
+            raise RuntimeError("A API APAC repetiu a página; paginação não confiável.")
+        previous_page = fingerprint
         features.extend(batch)
-        if len(batch) < page_size:
+        if not batch or (len(batch) < page_size and not payload.get("exceededTransferLimit")):
             break
-        offset += page_size
+        offset += len(batch)
 
-    geojson = {"type": "FeatureCollection", "features": features}
+    session.close()
+    return features
+
+
+def ingest_apac(target: str, engine=None, refresh: bool = False) -> gpd.GeoDataFrame:
     raw_path = RAW_DIR / "apac_adutoras" / "adutoras.geojson"
-    raw_path.parent.mkdir(parents=True, exist_ok=True)
-    raw_path.write_text(json.dumps(geojson, ensure_ascii=False), encoding="utf-8")
-    write_manifest("apac_adutoras", APAC_ADUTORAS_QUERY, raw_path)
+    if raw_path.exists() and not refresh:
+        features = json.loads(raw_path.read_text(encoding="utf-8"))["features"]
+        print(f"[cache] apac_adutoras: {raw_path}")
+    else:
+        features = fetch_apac_features()
+        geojson = {"type": "FeatureCollection", "features": features}
+        raw_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = raw_path.with_suffix(".part")
+        temporary.write_text(json.dumps(geojson, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(raw_path)
+        write_manifest("apac_adutoras", APAC_ADUTORAS_QUERY, raw_path)
 
     # Defesa adicional: reduz cada vértice para XY e remove vértices
     # incompletos antes de entregar as geometrias ao Shapely.
@@ -314,6 +399,8 @@ def ingest_apac(target: str, engine=None) -> gpd.GeoDataFrame:
         gdf["fonte"] = "APAC PERH/PE 2022 - Sistemas Integrados de Abastecimento / Adutoras"
         gdf["tipo_fonte"] = "OBSERVADO_OFICIAL"
 
+    save_staging(gdf, "apac_adutoras_perh_2022")
+
     if target in ("postgres", "both"):
         to_postgres(gdf, "apac_adutoras_perh_2022", engine)
     if target in ("excel", "both"):
@@ -355,6 +442,8 @@ def ingest_recife_bairros(target: str, engine=None, refresh: bool = False) -> gp
     gdf["fonte"] = "Portal de Dados Abertos da Prefeitura do Recife - Area urbana"
     gdf["tipo_fonte"] = "OBSERVADO_OFICIAL"
 
+    save_staging(gdf, "recife_bairros")
+
     if target in ("postgres", "both"):
         to_postgres(gdf, "recife_bairros", engine)
     if target in ("excel", "both"):
@@ -383,6 +472,8 @@ def ingest_aneel(target: str, engine=None, refresh: bool = False) -> pd.DataFram
     df = pd.concat(chunks, ignore_index=True) if chunks else pd.DataFrame()
     df["fonte"] = "ANEEL - Tarifas homologadas das distribuidoras"
     df["tipo_fonte"] = "OBSERVADO_OFICIAL"
+
+    save_staging(df, "aneel_tarifas_pernambuco")
 
     if target in ("postgres", "both"):
         to_postgres(df, "aneel_tarifas_pernambuco", engine)
@@ -429,12 +520,14 @@ def ingest_sinisa(target: str, engine=None, refresh: bool = False) -> list[str]:
                     df["aba_origem"] = sheet
                     df["fonte"] = "SINISA 2025 - ano de referencia 2024"
                     df["tipo_fonte"] = "OBSERVADO_OFICIAL"
-                    table = f"sinisa_{file_slug}_{slug(sheet, 20)}"
+                    suffix = hashlib.sha256(f"{file.relative_to(folder)}/{sheet}".encode()).hexdigest()[:8]
+                    table = f"sinisa_{file_slug}_{slug(sheet, 10)}_{suffix}"
+                    save_staging(df, table)
 
                     if target in ("postgres", "both"):
                         to_postgres(df, table, engine)
                     if writer is not None and excel_sheet_count < 200:
-                        sheet_out = slug(f"{file_slug}_{sheet}", 31)
+                        sheet_out = f"{slug(f'{file_slug}_{sheet}', 22)}_{suffix}"
                         df.head(1_000_000).to_excel(writer, sheet_name=sheet_out[:31], index=False)
                         excel_sheet_count += 1
                     imported.append(table)
@@ -454,15 +547,21 @@ def ingest_sinisa(target: str, engine=None, refresh: bool = False) -> list[str]:
                 df["arquivo_origem"] = file.name
                 df["fonte"] = "SINISA 2025 - ano de referencia 2024"
                 df["tipo_fonte"] = "OBSERVADO_OFICIAL"
-                table = f"sinisa_{file_slug}"
+                suffix = hashlib.sha256(str(file.relative_to(folder)).encode()).hexdigest()[:8]
+                table = f"sinisa_{file_slug}_{suffix}"
+                save_staging(df, table)
                 if target in ("postgres", "both"):
                     to_postgres(df, table, engine)
                 if writer is not None and excel_sheet_count < 200:
-                    df.head(1_000_000).to_excel(writer, sheet_name=file_slug[:31], index=False)
+                    df.head(1_000_000).to_excel(writer, sheet_name=f"{file_slug[:22]}_{suffix}", index=False)
                     excel_sheet_count += 1
                 imported.append(table)
     finally:
         if writer is not None:
+            if excel_sheet_count == 0:
+                pd.DataFrame({"aviso": ["Nenhuma tabela importada. Verifique os arquivos de origem."]}).to_excel(
+                    writer, sheet_name="aviso", index=False
+                )
             writer.close()
             print(f"[excel] {excel_out}")
 
@@ -476,13 +575,13 @@ def main() -> None:
     parser.add_argument(
         "--sources",
         nargs="+",
-        choices=["ibge", "sinisa", "apac", "recife", "aneel", "all"],
+        choices=["ibge", "populacao", "sinisa", "apac", "recife", "aneel", "all"],
         default=["all"],
     )
     args = parser.parse_args()
 
     ensure_dirs()
-    selected = {"ibge", "sinisa", "apac", "recife", "aneel"} if "all" in args.sources else set(args.sources)
+    selected = {"ibge", "populacao", "sinisa", "apac", "recife", "aneel"} if "all" in args.sources else set(args.sources)
 
     engine = None
     if args.target in ("postgres", "both"):
@@ -491,10 +590,12 @@ def main() -> None:
 
     if "ibge" in selected:
         ingest_ibge(args.target, engine, args.refresh)
+    if "populacao" in selected:
+        ingest_ibge_population(args.target, engine, args.refresh)
     if "sinisa" in selected:
         ingest_sinisa(args.target, engine, args.refresh)
     if "apac" in selected:
-        ingest_apac(args.target, engine)
+        ingest_apac(args.target, engine, args.refresh)
     if "recife" in selected:
         ingest_recife_bairros(args.target, engine, args.refresh)
     if "aneel" in selected:
@@ -503,6 +604,7 @@ def main() -> None:
     print("\nPipeline concluida.")
     print(f"Manifesto: {MANIFEST_PATH}")
     print(f"Exports:   {EXPORT_DIR}")
+    print(f"Staging:   {STAGING_DIR / 'catalog.json'}")
 
 
 if __name__ == "__main__":

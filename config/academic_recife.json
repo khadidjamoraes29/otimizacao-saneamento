@@ -1,0 +1,10 @@
+{
+  "description": "Rede acadêmica baseada em dados reais de Recife; topologia e capacidades são hipóteses de planejamento.",
+  "hub_capacity_factor": 1.10,
+  "local_capacity_factor": 1.25,
+  "alternative_capacity_factor": 0.35,
+  "distribution_brl_m3_km": 0.002,
+  "improved_loss_fraction": 0.35,
+  "demand_growth": 1.10,
+  "energy_increase": 1.20
+}

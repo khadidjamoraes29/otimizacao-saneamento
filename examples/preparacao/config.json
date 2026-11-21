@@ -1,0 +1,11 @@
+{
+  "nodes": {"path": "../documento/nodes.csv"},
+  "edges": {"path": "../documento/edges.csv"},
+  "demand": {
+    "method": "population_table",
+    "population_table": {"path": "population.csv"},
+    "consumption_l_person_day": {"value": 150, "source": "Hipótese didática; não é indicador oficial do Recife", "source_type": "HIPOTETICO"},
+    "peak_factor": {"value": 1, "source": "Demanda média horária do exemplo", "source_type": "HIPOTETICO"}
+  },
+  "metadata": {"name": "Demonstração da preparação por população", "cost_unit": "unidade relativa/m3"}
+}

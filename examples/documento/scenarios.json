@@ -1,0 +1,6 @@
+[
+  {"name": "demanda_mais_20pct", "description": "Crescimento uniforme de 20% na demanda.", "demand_multiplier": 1.2},
+  {"name": "interrupcao_R_E", "description": "Indisponibilidade da ligação do reservatório à estação.", "edges": {"R_E": {"active": false}}},
+  {"name": "ampliacao_R_E", "description": "Capacidade ampliada para 500 m3/h.", "edges": {"R_E": {"capacity_m3_h": 500}}},
+  {"name": "energia_mais_30pct", "description": "Aumento ilustrativo dos custos de saída da estação.", "edges": {"E_A": {"cost_per_m3": 1.04}, "E_B": {"cost_per_m3": 0.91}, "E_C": {"cost_per_m3": 1.43}}}
+]

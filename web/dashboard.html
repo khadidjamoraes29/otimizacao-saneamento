@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Água Recife · Observatório do abastecimento</title>
+  <style>/* DASHBOARD_CSS */</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C9 7 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 15 7 12 2Z"/><path d="M8 15a4 4 0 0 0 4 4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16M15 5v16"/></symbol>
+  <symbol id="network" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5m-8 7 8 5"/></symbol>
+  <symbol id="energy" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8l1-7Z"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v6h5M8 13h8m-8 4h6"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-4a6 6 0 0 1 12 0v4M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+</defs></svg>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark"><svg><use href="#drop"/></svg></span><span>água<span class="brand-city">RECIFE</span></span></a>
+  <div class="nav-caption">OBSERVATÓRIO DO ABASTECIMENTO</div>
+  <nav aria-label="Navegação principal">
+    <a href="#overview" data-page="overview" class="active"><svg><use href="#grid"/></svg><span>Visão geral</span></a>
+    <a href="#territory" data-page="territory"><svg><use href="#map"/></svg><span>Bairros e território</span></a>
+    <a href="#optimization" data-page="optimization"><svg><use href="#network"/></svg><span>Otimização da rede</span></a>
+    <a href="#energy" data-page="energy"><svg><use href="#energy"/></svg><span>Tarifas de energia</span></a>
+    <a href="#sources" data-page="sources"><svg><use href="#file"/></svg><span>Dados e fontes</span></a>
+  </nav>
+  <div class="sidebar-bottom"><div class="location-mark">PE</div><div><strong>Recife, Pernambuco</strong><span>Dados públicos. Análise acadêmica.</span></div></div>
+</aside>
+<main>
+  <header class="topbar"><div class="breadcrumb">Projeto de otimização <span>/</span> <strong id="breadcrumb-current">Visão geral</strong></div><div class="topbar-right"><span class="local-tag">Painel local</span><span id="generated-date"></span></div></header>
+  <section class="page active" id="page-overview" aria-labelledby="overview-title">
+    <div class="page-heading"><div><div class="eyebrow">TERRITÓRIO, CONSUMO E EFICIÊNCIA</div><h1 id="overview-title">Uma visão da água no Recife.</h1><p>Explore os dados coletados e entenda as possibilidades para o abastecimento.</p></div><a class="button primary" href="data/dados_reais_recife.xlsx" download><svg><use href="#download"/></svg>Baixar dados</a></div>
+    <div class="data-strip"><span class="pill"><svg><use href="#check"/></svg>Planilhas reais integradas</span><span>IBGE <b>2022</b></span><span>SINISA <b>2024</b></span><span>APAC · Prefeitura · ANEEL</span><button class="text-button" data-go="sources">Ver metodologia</button></div>
+    <div class="kpi-grid" id="overview-kpis"></div>
+    <div class="panel map-panel">
+      <div class="panel-heading"><div><h2>O território do abastecimento</h2><p id="map-subtitle">População por bairro · Censo 2022</p></div><span class="pill neutral">94 bairros · 6 RPAs</span></div>
+      <div class="map-toolbar"><label class="search-control"><svg><use href="#search"/></svg><input id="neighborhood-search" type="search" placeholder="Buscar um bairro" aria-label="Buscar bairro"></label><label class="select-control"><span>RPA</span><select id="rpa-filter" aria-label="Filtrar por RPA"><option value="all">Todas as regiões</option></select></label><label class="select-control"><span>Visualizar</span><select id="map-metric" aria-label="Indicador do mapa"><option value="population">População</option><option value="demand_m3_h">Demanda estimada</option><option value="density">Densidade</option><option value="sector_count">Setores censitários</option></select></label></div>
+      <div class="map-layout"><div class="map-stage"><svg id="territory-map" viewBox="0 0 760 610" role="group" aria-label="Mapa interativo dos bairros do Recife"></svg><div class="map-tools"><button id="zoom-in" aria-label="Ampliar mapa">+</button><button id="zoom-out" aria-label="Reduzir mapa">−</button><button id="zoom-reset" aria-label="Restaurar enquadramento">⌂</button></div><label class="map-layer"><input id="show-pipelines" type="checkbox"> Adutoras APAC</label><div class="map-legend"><span id="legend-title">Habitantes</span><div class="legend-colors"></div><div class="legend-extents"><span id="legend-min"></span><span id="legend-max"></span></div></div><div class="map-footnote">Clique em um bairro para explorar. Arraste para mover.</div></div><aside class="map-insight" id="map-insight" aria-live="polite"></aside></div>
+      <div class="panel-footnote"><svg><use href="#info"/></svg>Os valores de demanda por bairro são estimativas proporcionais à população. Os volumes de referência vêm do SINISA municipal.</div>
+    </div>
+    <div class="lower-grid"><div class="panel"><div class="panel-heading"><div><h2>A água no balanço municipal</h2><p>Volumes convertidos em médias horárias · SINISA 2024</p></div></div><div id="water-balance" class="balance"></div></div><div class="panel"><div class="panel-heading"><div><h2>Do dado à decisão</h2><p>O que já podemos observar e simular</p></div></div><div class="decision-copy"><div><span class="step-icon real">✓</span><p><strong>Território e indicadores reais</strong><span>População, consumo, perdas e energia com origem identificada nas planilhas.</span></p></div><div><span class="step-icon estimated">≈</span><p><strong>Distribuição estimada por bairro</strong><span>O volume municipal é distribuído pelo peso da população de cada bairro.</span></p></div><div><span class="step-icon model">◇</span><p><strong>Cenários de planejamento</strong><span>Compare hipóteses de demanda, perdas e custos em uma rede acadêmica.</span></p></div><button class="button secondary" data-go="optimization">Explorar cenários</button></div></div></div>
+  </section>
+  <section class="page" id="page-territory" aria-labelledby="territory-title">
+    <div class="page-heading"><div><div class="eyebrow">RECIFE BAIRRO A BAIRRO</div><h1 id="territory-title">Os dados do território.</h1><p>Consulte e compare população, área e demanda estimada de cada bairro.</p></div><button class="button primary" id="export-neighborhoods"><svg><use href="#download"/></svg>Exportar seleção</button></div>
+    <div class="panel"><div class="table-toolbar"><label class="search-control"><svg><use href="#search"/></svg><input type="search" id="territory-search" placeholder="Buscar bairro" aria-label="Buscar na tabela de bairros"></label><label class="select-control"><span>RPA</span><select id="territory-rpa" aria-label="RPA da tabela"></select></label><label class="select-control"><span>Ordenar</span><select id="territory-sort"><option value="population">Maior população</option><option value="demand_m3_h">Maior demanda</option><option value="name">Nome do bairro</option><option value="density">Maior densidade</option></select></label></div><div class="selection-summary" id="territory-summary"></div><div class="table-scroll" id="neighborhood-table"></div></div>
+  </section>
+  <section class="page" id="page-optimization" aria-labelledby="optimization-title">
+    <div class="page-heading"><div><div class="eyebrow">FLUXO DE CUSTO MÍNIMO</div><h1 id="optimization-title">Compare decisões para a rede.</h1><p>Cada cenário é resolvido a partir da mesma rede de referência.</p></div><a class="button secondary" id="optimization-excel" href="optimization/comparison.xlsx" download><svg><use href="#download"/></svg>Comparação em Excel</a></div>
+    <div id="optimization-empty" class="notice" hidden>O painel contém os dados reais. Gere os cenários com uma rede operacional cadastrada ou com a opção de rede acadêmica para visualizar os resultados aqui.</div>
+    <div id="optimization-content">
+      <div class="notice"><svg><use href="#info"/></svg><div><strong id="model-scope">Rede acadêmica com dados reais</strong><p id="model-scope-description">População e volumes são reais. Conexões, centros de RPA e capacidades são hipóteses de planejamento. Os resultados não representam a operação da COMPESA.</p></div></div>
+      <div class="scenario-toolbar"><label class="select-control"><span>Cenário em análise</span><select id="scenario-select"></select></label><span id="scenario-status" class="pill"></span></div>
+      <div class="kpi-grid" id="scenario-kpis"></div>
+      <div class="lower-grid"><div class="panel"><div class="panel-heading"><div><h2>Atendimento por cenário</h2><p>Demanda atendida em relação à demanda de cada cenário</p></div></div><div id="scenario-chart" class="scenario-chart"></div></div><div class="panel"><div class="panel-heading"><div><h2>Impacto sobre os bairros</h2><p id="shortage-caption">Demanda não atendida no cenário selecionado</p></div></div><div id="shortage-ranking" class="shortage-ranking"></div></div></div>
+      <div class="panel"><div class="panel-heading"><div><h2>Fluxos e utilização dos trechos</h2><p id="edge-table-caption"></p></div><button class="button secondary" id="export-edges"><svg><use href="#download"/></svg>Exportar fluxos</button></div><div class="table-toolbar"><label class="search-control"><svg><use href="#search"/></svg><input id="edge-search" type="search" placeholder="Buscar bairro, RPA ou trecho" aria-label="Buscar trechos"></label><label class="checkbox-control"><input id="only-saturated" type="checkbox"> Somente saturados</label></div><div class="table-scroll" id="edge-table"></div><div class="pagination" id="edge-pagination"></div></div>
+      <details class="panel methodology"><summary>Hipóteses e parâmetros utilizados</summary><div id="model-assumptions"></div></details>
+    </div>
+  </section>
+  <section class="page" id="page-energy" aria-labelledby="energy-title">
+    <div class="page-heading"><div><div class="eyebrow">ANEEL · NEOENERGIA PERNAMBUCO</div><h1 id="energy-title">Energia, com o recorte certo.</h1><p>Consulte as tarifas por vigência, grupo, modalidade e posto tarifário.</p></div><button class="button primary" id="export-tariffs"><svg><use href="#download"/></svg>Exportar seleção</button></div>
+    <div class="notice"><svg><use href="#info"/></svg><div><strong>Tarifa de energia e demanda contratada têm unidades diferentes.</strong><p>Somente registros em MWh têm a soma TUSD + TE convertida para R$/kWh. Essa soma não representa uma fatura completa. O modelo acadêmico utiliza o custo médio de energia informado no SINISA.</p></div></div>
+    <div class="panel"><div class="table-toolbar wrap"><label class="select-control"><span>Subgrupo</span><select id="tariff-group"></select></label><label class="select-control"><span>Modalidade</span><select id="tariff-mode"></select></label><label class="select-control"><span>Unidade</span><select id="tariff-unit"></select></label><label class="select-control"><span>Data de referência</span><input type="date" id="tariff-date"></label><label class="checkbox-control"><input type="checkbox" id="tariff-current" checked> Vigentes na data</label></div><div class="selection-summary" id="tariff-summary"></div><div class="table-scroll" id="tariff-table"></div><div class="pagination" id="tariff-pagination"></div></div>
+  </section>
+  <section class="page" id="page-sources" aria-labelledby="sources-title">
+    <div class="page-heading"><div><div class="eyebrow">ORIGEM E RASTREABILIDADE</div><h1 id="sources-title">Cada número tem uma fonte.</h1><p>Consulte os arquivos utilizados, os indicadores e os tratamentos aplicados.</p></div><a class="button secondary" href="data/dashboard.json" download><svg><use href="#download"/></svg>Dados em JSON</a></div>
+    <div class="source-grid" id="source-cards"></div>
+    <div class="panel"><div class="panel-heading"><div><h2>Indicadores de Recife no SINISA</h2><p>Recorte municipal 2611606 · referência 2024 · nome, código, unidade e célula de origem</p></div></div><div class="table-toolbar"><label class="search-control wide"><svg><use href="#search"/></svg><input id="indicator-search" type="search" placeholder="Buscar código ou descrição do indicador" aria-label="Buscar indicadores SINISA"></label></div><div class="table-scroll" id="indicator-table"></div></div>
+    <div class="panel methodology"><h2>Como os dados foram preparados</h2><ul id="data-assumptions"></ul><div id="geometry-notes"></div></div>
+  </section>
+  <footer>Água Recife <span>Projeto de otimização do abastecimento · dados públicos e hipóteses identificadas</span><span id="footer-date"></span></footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="dashboard-data" type="application/json">DASHBOARD_DATA_JSON</script>
+<script>/* DASHBOARD_JS */</script>
+</body>
+</html>
