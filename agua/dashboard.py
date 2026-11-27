@@ -51,7 +51,8 @@ def build_dashboard(data_dir: Path, output: Path, academic: bool = False,
         shutil.copy2(data_dir / "exports" / source["file"], source_output / source["file"])
     template = (ROOT / "web/dashboard.html").read_text(encoding="utf-8")
     css = (ROOT / "web/dashboard.css").read_text(encoding="utf-8")
-    script = (ROOT / "web/dashboard.js").read_text(encoding="utf-8")
+    script = (ROOT / "web/calculations.js").read_text(encoding="utf-8") + "\n"
+    script += (ROOT / "web/dashboard.js").read_text(encoding="utf-8")
     payload = json.dumps(bundle, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     html = template.replace("/* DASHBOARD_CSS */", css).replace("/* DASHBOARD_JS */", script)
     html = html.replace("DASHBOARD_DATA_JSON", payload)

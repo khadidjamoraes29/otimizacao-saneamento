@@ -1143,6 +1143,268 @@ footer span:last-child {
 [hidden] {
   display:none!important
 }
+.learning-route {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:24px
+}
+.learning-route a {
+  border:1px solid var(--line);
+  border-top:3px solid var(--teal);
+  padding:18px;
+  background:white;
+  border-radius:10px
+}
+.learning-route a:hover {
+  background:var(--mint)
+}
+.learning-route strong,.learning-route span {
+  display:block
+}
+.learning-route span {
+  font-size:.875rem;
+  color:var(--muted);
+  margin-top:5px
+}
+.lesson {
+  padding:28px;
+  scroll-margin-top:20px
+}
+.lesson h2 {
+  font-size:1.4rem;
+  margin:12px 0
+}
+.lesson h3 {
+  font-size:1.05rem;
+  margin:0 0 12px
+}
+.lesson p {
+  color:#4d676c;
+  line-height:1.7
+}
+.lesson-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:20px
+}
+.lesson-heading>div {
+  flex:1;
+  min-width:0
+}
+.lesson-heading p {
+  margin:0
+}
+.lesson-select {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  color:var(--muted);
+  font-size:.875rem;
+  min-width:0
+}
+.lesson-heading>.lesson-select {
+  width:260px;
+  flex-shrink:0
+}
+.lesson-select select {
+  appearance:none;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  padding:12px 34px 12px 12px;
+  border:1px solid #c3d6d3;
+  border-radius:8px;
+  color:var(--ink);
+  background-color:white;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%234d676c' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  font-size:1rem;
+  text-overflow:ellipsis
+}
+.lesson-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  margin:20px 0
+}
+.calculation-card {
+  background:#f7faf9;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:22px;
+  min-width:0;
+  overflow-wrap:anywhere
+}
+.calculation-card p:last-child {
+  margin-bottom:0
+}
+.calculation-card>.lesson-select {
+  margin-bottom:22px
+}
+.formula-label {
+  color:#4d676c;
+  font-size:.875rem;
+  margin:12px 0
+}
+.equation {
+  display:block;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:1rem;
+  line-height:1.9;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums
+}
+.worked-equation {
+  color:#125f53;
+  background:#e6f3ed;
+  padding:14px 16px;
+  border-radius:8px
+}
+.worked-example {
+  border-left:4px solid var(--teal);
+  padding:6px 0 6px 20px;
+  margin:24px 0
+}
+.worked-example h3 {
+  margin-top:12px
+}
+.lesson .lesson-note {
+  font-size:.875rem;
+  color:var(--muted);
+  line-height:1.7
+}
+.lesson-details {
+  border-top:1px solid var(--line);
+  margin-top:24px;
+  padding-top:20px
+}
+.lesson-details>summary {
+  cursor:pointer;
+  font-weight:600;
+  padding:4px 0
+}
+.lesson-details[open]>summary {
+  margin-bottom:16px
+}
+.lesson table {
+  font-size:.875rem
+}
+.constraint-row {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:20px;
+  padding:16px 0
+}
+.constraint-row>div {
+  min-width:0
+}
+.constraint-row p {
+  font-size:.875rem
+}
+.solver-steps {
+  padding-left:24px
+}
+.solver-steps li {
+  padding-left:8px;
+  margin:20px 0;
+  line-height:1.8
+}
+.solver-steps li::marker {
+  color:var(--teal);
+  font-weight:700
+}
+.calculation-lines {
+  margin:16px 0
+}
+.calculation-lines dt {
+  font-size:.875rem;
+  color:var(--muted);
+  margin-top:16px
+}
+.calculation-lines dd {
+  margin:5px 0 0;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+.calculation-success {
+  color:#125f53;
+  border-color:#c1e3d6;
+  background:#e9f6ef
+}
+.lesson-slider {
+  display:block;
+  color:var(--ink);
+  margin:22px 0
+}
+.lesson-slider output {
+  display:block;
+  font-weight:700
+}
+.lesson-slider input {
+  width:100%;
+  accent-color:var(--teal);
+  margin:14px 0
+}
+.exercise-values {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px
+}
+.exercise-values span,.exercise-values strong {
+  display:block;
+  overflow-wrap:anywhere
+}
+.exercise-values span {
+  font-size:.875rem;
+  color:var(--muted);
+  margin-bottom:7px
+}
+.flow-split {
+  display:flex;
+  height:16px;
+  border-radius:6px;
+  overflow:hidden;
+  margin:24px 0 10px
+}
+.flow-split span:first-child {
+  background:var(--teal)
+}
+.flow-split span:last-child {
+  background:#d8a257
+}
+@media(max-width:1100px) {
+  .learning-route,.exercise-values {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .lesson-heading {
+    align-items:flex-start;
+    flex-direction:column
+  }
+}
+@media(max-width:760px) {
+  .lesson {
+    padding:20px 16px
+  }
+  .lesson-grid,.constraint-row {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .lesson-heading>.lesson-select {
+    width:100%
+  }
+  .calculation-card {
+    padding:18px 14px
+  }
+  .learning-route {
+    gap:8px
+  }
+  .learning-route a {
+    padding:14px 12px
+  }
+}
 @media(min-width:1650px) {
   main {
     padding-inline:50px

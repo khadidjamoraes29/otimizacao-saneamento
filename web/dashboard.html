@@ -20,6 +20,7 @@
   <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-4a6 6 0 0 1 12 0v4M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+  <symbol id="calculator" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></symbol>
 </defs></svg>
 <aside class="sidebar">
   <a class="brand" href="#overview"><span class="brand-mark"><svg><use href="#drop"/></svg></span><span>água<span class="brand-city">RECIFE</span></span></a>
@@ -28,6 +29,7 @@
     <a href="#overview" data-page="overview" class="active"><svg><use href="#grid"/></svg><span>Visão geral</span></a>
     <a href="#territory" data-page="territory"><svg><use href="#map"/></svg><span>Bairros e território</span></a>
     <a href="#optimization" data-page="optimization"><svg><use href="#network"/></svg><span>Otimização da rede</span></a>
+    <a href="#calculations" data-page="calculations" aria-label="Cálculos e método"><svg><use href="#calculator"/></svg><span>Cálculos e método</span></a>
     <a href="#energy" data-page="energy"><svg><use href="#energy"/></svg><span>Tarifas de energia</span></a>
     <a href="#sources" data-page="sources"><svg><use href="#file"/></svg><span>Dados e fontes</span></a>
   </nav>
@@ -62,6 +64,52 @@
       <div class="panel"><div class="panel-heading"><div><h2>Fluxos e utilização dos trechos</h2><p id="edge-table-caption"></p></div><button class="button secondary" id="export-edges"><svg><use href="#download"/></svg>Exportar fluxos</button></div><div class="table-toolbar"><label class="search-control"><svg><use href="#search"/></svg><input id="edge-search" type="search" placeholder="Buscar bairro, RPA ou trecho" aria-label="Buscar trechos"></label><label class="checkbox-control"><input id="only-saturated" type="checkbox"> Somente saturados</label></div><div class="table-scroll" id="edge-table"></div><div class="pagination" id="edge-pagination"></div></div>
       <details class="panel methodology"><summary>Hipóteses e parâmetros utilizados</summary><div id="model-assumptions"></div></details>
     </div>
+  </section>
+  <section class="page calculations-page" id="page-calculations" aria-labelledby="calculations-title">
+    <div class="page-heading"><div><div class="eyebrow">PARA APRENDER, EXPLICAR E CONFERIR</div><h1 id="calculations-title">Por dentro dos cálculos.</h1><p>Da planilha à solução: acompanhe as contas com os valores deste painel.</p></div></div>
+    <div class="learning-route" aria-label="Etapas do projeto">
+      <a href="#calc-preparation"><strong>Preparar</strong><span>Converter volumes e estimar demandas</span></a>
+      <a href="#calc-model"><strong>Modelar</strong><span>Definir variáveis, custos e limites</span></a>
+      <a href="#calc-solver"><strong>Otimizar</strong><span>Encontrar fluxos que respeitem a rede</span></a>
+      <a href="#calc-results"><strong>Conferir</strong><span>Reproduzir as contas da solução</span></a>
+    </div>
+    <article class="panel lesson" id="calc-preparation">
+      <div class="lesson-heading"><div><span class="pill neutral">Dados e estimativas</span><h2>Como a planilha vira demanda de água</h2><p>Os volumes anuais são convertidos em médias por hora. Depois, a população define o peso de cada bairro.</p></div><label class="lesson-select">Bairro do exemplo<select id="calc-neighborhood"></select></label></div>
+      <div id="calc-preparation-values"></div>
+      <details class="lesson-details"><summary>De quais células vieram os valores?</summary><div class="table-scroll" id="calc-source-table"></div><p>A população vem da variável V0001 do Censo por bairro. As células abaixo são da planilha SINISA incluída em “Dados e fontes”.</p></details>
+    </article>
+    <article class="panel lesson" id="calc-construction"><span class="pill warning">Hipóteses de planejamento</span><h2>Como a rede acadêmica foi construída</h2><div id="calc-construction-values"></div></article>
+    <article class="panel lesson" id="calc-model">
+      <span class="pill neutral">Programação Linear</span><h2>O que o modelo pode decidir</h2>
+      <p>Imagine cada nó como uma fonte, uma conexão ou um consumidor, e cada arco como um trecho dirigido. O programa escolhe quanto produzir e quanto enviar por cada trecho, respeitando os limites abaixo.</p>
+      <div class="lesson-grid">
+        <div class="calculation-card"><h3>Objetivo: menor custo por hora</h3><div class="equation">min C = ∑<sub>e</sub> c<sub>e</sub> × x<sub>e</sub></div><p>Multiplicar o custo por m³ pelo fluxo em m³/h dá o custo por hora. Somamos esse custo em todos os trechos.</p><p>O programa avalia o conjunto da rede: escolher isoladamente o trecho mais barato pode bloquear o atendimento de outro consumidor.</p></div>
+        <div class="calculation-card"><h3>Balanço em cada nó</h3><div class="equation">∑<sub>entrada</sub> (1 − ℓ<sub>e</sub>) x<sub>e</sub> + p<sub>i</sub> + δ<sub>i</sub> = d<sub>i</sub> + ∑<sub>saída</sub> x<sub>e</sub></div><p>A água recebida após as perdas, mais a produção local, deve cobrir a demanda atendida e a água enviada adiante. O déficit δ representa a parte da demanda que ficou sem atendimento.</p></div>
+      </div>
+      <div class="constraint-row"><div><strong>Limite do trecho</strong><span class="equation">0 ≤ x<sub>e</sub> ≤ u<sub>e</sub></span><p>Um trecho inativo tem capacidade efetiva zero.</p></div><div><strong>Limite da fonte</strong><span class="equation">0 ≤ p<sub>i</sub> ≤ S<sub>i</sub></span><p>A oferta é um teto; não é obrigatório produzir tudo.</p></div><div><strong>Atendimento integral</strong><span class="equation">δ<sub>i</sub> = 0</span><p>No diagnóstico parcial: 0 ≤ δ<sub>i</sub> ≤ d<sub>i</sub>.</p></div></div>
+      <details class="lesson-details"><summary>Entenda cada símbolo e sua unidade</summary><div class="table-scroll"><table><thead><tr><th>Símbolo</th><th>Significado</th><th>Unidade</th><th>Papel</th></tr></thead><tbody>
+        <tr><td>x<sub>e</sub></td><td>Vazão enviada pelo trecho e</td><td>m³/h</td><td>Decisão</td></tr><tr><td>p<sub>i</sub></td><td>Produção no nó i</td><td>m³/h</td><td>Decisão</td></tr><tr><td>δ<sub>i</sub></td><td>Demanda não atendida no nó i</td><td>m³/h</td><td>Zero no modelo integral; decisão no diagnóstico</td></tr><tr><td>d<sub>i</sub> / S<sub>i</sub></td><td>Demanda / oferta máxima do nó</td><td>m³/h</td><td>Dados de entrada</td></tr><tr><td>u<sub>e</sub></td><td>Capacidade efetiva do trecho</td><td>m³/h</td><td>Dado de entrada</td></tr><tr><td>c<sub>e</sub></td><td>Custo por volume enviado</td><td>R$/m³ ou unidade de custo/m³</td><td>Dado de entrada</td></tr><tr><td>ℓ<sub>e</sub></td><td>Fração perdida no trecho</td><td>Adimensional; 0,10 significa 10%</td><td>Dado de entrada</td></tr>
+      </tbody></table></div></details>
+      <p class="lesson-note">Este modelo representa uma condição média por hora, com fluxos contínuos. As perdas são frações fixas. Não calcula pressão, perda de carga, nível dos reservatórios ao longo do tempo ou regras de prioridade entre bairros.</p>
+    </article>
+    <article class="panel lesson" id="calc-solver"><span class="pill neutral">SciPy / HiGHS</span><h2>Como a otimização encontra a solução</h2>
+      <ol class="solver-steps"><li><strong>Organizar a rede em equações.</strong> Cada nó gera uma equação de balanço. Os fluxos, a produção e o déficit são as variáveis; custos, demandas, perdas e capacidades são os coeficientes.</li><li><strong>Tentar atender toda a demanda pelo menor custo.</strong> O solver HiGHS resolve o problema linear com todos os déficits fixados em zero. Quando conclui com ótimo, o custo é mínimo para os dados e as restrições desse modelo, dentro da tolerância numérica.</li><li><strong>Se o atendimento integral for inviável, calcular um diagnóstico.</strong> Primeiro, minimizar ∑ δ<sub>i</sub>. Depois, fixar esse déficit total mínimo e minimizar ∑ c<sub>e</sub>x<sub>e</sub>. Assim, reduzir o custo não permite aumentar a falta de água.</li><li><strong>Conferir antes de exportar.</strong> O programa verifica os balanços e os limites com tolerância de 0,000001 m³/h. A distribuição dos fluxos pode não ser única, mesmo quando o custo ótimo é o mesmo.</li></ol>
+      <p class="lesson-note">Os cenários foram resolvidos em Python ao gerar o painel. Os seletores abaixo consultam os resultados salvos; não executam uma nova otimização no navegador. Não há uma penalidade monetária arbitrária para o déficit.</p>
+    </article>
+    <article class="panel lesson" id="calc-results">
+      <div class="lesson-heading"><div><span class="pill neutral">Memória de cálculo</span><h2>Confira os resultados do modelo</h2><p>Os números abaixo pertencem à execução do modelo incluída neste painel.</p></div><label class="lesson-select" id="calc-scenario-control">Cenário para estudar<select id="calc-scenario"></select></label></div>
+      <div id="calc-no-model" class="notice" hidden>Este painel foi gerado sem uma rede de otimização. As contas de preparação e a explicação do método continuam disponíveis; não há fluxos calculados para conferir.</div>
+      <div id="calc-solution">
+        <div id="calc-result-status" role="status"></div>
+        <div id="calc-total-values"></div>
+        <div class="lesson-grid">
+          <section class="calculation-card"><label class="lesson-select">Trecho para conferir<select id="calc-edge"></select></label><div id="calc-edge-values"></div></section>
+          <section class="calculation-card"><label class="lesson-select">Nó para conferir<select id="calc-node"></select></label><div id="calc-node-values"></div></section>
+        </div>
+        <details class="lesson-details"><summary>Experimente o cálculo de um trecho</summary><p>Exercício isolado com o custo, a perda e a capacidade do trecho selecionado. Mudar a vazão aqui não recalcula a rede nem garante atendimento aos consumidores.</p><label class="lesson-slider" for="calc-flow">Vazão enviada como percentual da capacidade <output id="calc-flow-percent" for="calc-flow">50%</output><input id="calc-flow" type="range" min="0" max="100" step="1" value="50"></label><div id="calc-experiment" aria-live="polite"></div></details>
+        <p class="lesson-note">As contas usam a precisão completa dos resultados. Apenas a apresentação é arredondada; pequenas diferenças ao refazer as somas com os valores exibidos são esperadas.</p>
+      </div>
+    </article>
   </section>
   <section class="page" id="page-energy" aria-labelledby="energy-title">
     <div class="page-heading"><div><div class="eyebrow">ANEEL · NEOENERGIA PERNAMBUCO</div><h1 id="energy-title">Energia, com o recorte certo.</h1><p>Consulte as tarifas por vigência, grupo, modalidade e posto tarifário.</p></div><button class="button primary" id="export-tariffs"><svg><use href="#download"/></svg>Exportar seleção</button></div>

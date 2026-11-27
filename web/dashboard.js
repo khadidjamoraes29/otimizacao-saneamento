@@ -18,7 +18,14 @@
   const generated = new Date(D.generated_at);
   $("generated-date").textContent = generated.toLocaleDateString("pt-BR", {day:"2-digit",month:"short",year:"numeric"});
   $("footer-date").textContent = `Gerado em ${generated.toLocaleDateString("pt-BR")}`;
-  const pageNames = {overview:"Visão geral",territory:"Bairros e território",optimization:"Otimização da rede",energy:"Tarifas de energia",sources:"Dados e fontes"};
+  const pageNames = {overview:"Visão geral",territory:"Bairros e território",optimization:"Otimização da rede",calculations:"Cálculos e método",energy:"Tarifas de energia",sources:"Dados e fontes"};
+  function revealActiveNavigation() {
+    const nav = document.querySelector("nav"), active = nav.querySelector(".active");
+    if (active && nav.scrollWidth > nav.clientWidth) {
+      const offset = active.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollLeft += offset - (nav.clientWidth - active.clientWidth) / 2;
+    }
+  }
   function navigate(name, updateHash = true) {
     if (!pageNames[name]) name = "overview";
     document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${name}`));
@@ -28,11 +35,13 @@
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
     $("breadcrumb-current").textContent = pageNames[name];
+    revealActiveNavigation();
     if (updateHash) {history.replaceState(null,"",`#${name}`);window.scrollTo(0,0);}
   }
   document.querySelectorAll("[data-page]").forEach(a => a.addEventListener("click", e => {e.preventDefault();navigate(a.dataset.page);}));
   document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", () => {navigate(a.dataset.go);window.scrollTo({top:0,behavior:"smooth"});}));
   window.addEventListener("hashchange", () => navigate(location.hash.slice(1), false));
+  window.addEventListener("resize", revealActiveNavigation);
   navigate(location.hash.slice(1), false);
 
   function kpi(label, value, unit, note, symbol="drop") {
@@ -211,4 +220,5 @@
   $("indicator-search").oninput=renderIndicators;renderIndicators();
   $("data-assumptions").innerHTML=D.assumptions.map(a=>`<li>${esc(a)}</li>`).join("");
   $("geometry-notes").innerHTML=D.geometry_recovery.filter(r=>r.recovered_geometries).map(r=>`<div class="recovery-note"><strong>${esc(r.file)}</strong>: ${r.recovered_geometries} geometrias inválidas ou truncadas no Excel recuperadas no GeoPackage original, com associação pelo identificador.</div>`).join("");
+  initCalculations({data:D, format:num, escape:esc, table:makeTable});
 })();

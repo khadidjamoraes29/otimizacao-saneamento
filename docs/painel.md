@@ -75,6 +75,16 @@ Nenhuma linha ANEEL é aplicada automaticamente ao custo da rede. É necessário
 
 `data/dashboard.json` registra fontes, hashes, indicadores com célula/aba, recuperação de geometrias, hipóteses e resultados. `data/dados_reais_recife.xlsx` reúne as tabelas consolidadas. `model/` guarda os nós, trechos, parâmetros e cenários; `optimization/` guarda os resultados reproduzíveis de cada cenário.
 
+## Cálculos e método para uso em aula
+
+A aba **Cálculos e método** (`index.html#calculations`) apresenta a conversão de volumes anuais, o rateio populacional de um bairro selecionável e as células SINISA utilizadas. Quando há uma rede acadêmica, explica também a construção das capacidades, das perdas e dos custos usando os parâmetros efetivamente incluídos no painel.
+
+O modelo matemático mostra a função objetivo, o balanço por nó e os limites das variáveis. A explicação do solver acompanha a implementação: atendimento integral com custo mínimo; se inviável, primeiro déficit mínimo e depois custo mínimo com esse déficit fixado. O painel não mostra iterações internas do HiGHS.
+
+Na memória de cálculo, os seletores de cenário, trecho e nó permitem conferir os resultados exportados. As somas de custo e conservação global são refeitas a partir dos fluxos; o balanço de cada nó usa as entradas após perdas. O exercício de vazão altera somente a conta de um trecho, sem reotimizar ou modificar a solução. Os cálculos usam precisão completa e a tela arredonda apenas a apresentação.
+
+Sem uma rede, continuam disponíveis a preparação e a explicação matemática, com aviso de ausência de resultados. Em uma rede fornecida pelo usuário, as fórmulas da construção acadêmica ficam ocultas: os resultados usam os valores do cadastro, e o rateio territorial não é apresentado como demanda desse cadastro.
+
 ## Atualizar e verificar
 
 Ao atualizar as planilhas, rode `python main.py dashboard --academic-model` novamente e recarregue o arquivo HTML. O painel não altera as planilhas originais e não acompanha edições em tempo real.

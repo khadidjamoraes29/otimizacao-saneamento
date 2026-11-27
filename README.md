@@ -20,6 +20,7 @@ Abra **`results/recife/index.html`** no navegador. O arquivo funciona sem servid
 - Mapa dos 94 bairros, seleção, zoom, busca, filtro por RPA e camada regional de adutoras.
 - População observada, densidade, setores únicos e demanda estimada por bairro.
 - Comparação dos cenários de referência, aumento de demanda, redução de perdas, interrupção e aumento de energia.
+- Aba **Cálculos e método**: fórmulas com valores das planilhas, rateio por bairro, hipóteses da rede, explicação da Programação Linear e conferência de custos, perdas e balanços por cenário, trecho e nó. Inclui um exercício interativo de vazão para uso em aula.
 - Consulta às tarifas ANEEL por data, subgrupo, modalidade e unidade, sem misturar energia e demanda contratada.
 - Indicadores SINISA de Recife com código, unidade, aba e célula de origem; download das planilhas e das seleções.
 
